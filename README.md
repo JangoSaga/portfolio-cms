@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio (self-updating)
 
-## Getting Started
+Personal portfolio built with Next.js 16 (App Router) + Tailwind v4. Projects are
+**synced automatically from GitHub** — push a repo with a portfolio marker in its
+README and it appears here on the next regeneration. No manual edits, no redeploy.
 
-First, run the development server:
+## How the autonomous project sync works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+A repository shows up **only if its `README.md` starts with a frontmatter block
+containing `portfolio: true`.** Everything is fetched at build / ISR time
+(`revalidate = 3600`, i.e. hourly), so a pushed repo appears within the hour — or
+instantly if you wire up the webhook (below).
+
+### The README marker
+
+Put this at the very top of a repo's `README.md`:
+
+```markdown
+---
+portfolio: true                 # required — without it the repo is ignored
+title: FloodWatch               # optional (defaults to repo name)
+tagline: ML-powered flood prediction platform
+stack: [Python, PyTorch, Next.js, Tailwind]
+cover: docs/cover.png           # repo path OR absolute URL (defaults to GitHub's social image)
+demo: https://floodwatch.app    # optional (defaults to repo homepage)
+featured: true                  # optional — pins to the top
+order: 1                        # optional — manual sort within featured
+slug: flood-watch               # optional (defaults to repo name, lowercased)
+---
+
+# Everything below the frontmatter is rendered as the dedicated project page.
+Write your project story here in normal Markdown.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Repo list** comes from `https://github.com/JangoSaga` (set in `lib/profile.ts`).
+- Forks and archived repos are skipped.
+- `cover` relative paths resolve to the repo's raw content; README images/links are
+  rewritten to absolute GitHub URLs automatically.
+- If GitHub is unreachable or no repo is tagged, the site shows the fallback set in
+  `lib/projects.fallback.ts` (never renders empty).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Editing personal content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Everything GitHub can't know lives in **`lib/profile.ts`**: name, links, resume,
+skills, work experience, and **education** (fill in the `period`/`score` fields).
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` → `.env.local`. All keys are optional; see that file for what
+each unlocks. The important one is `GITHUB_TOKEN` (raises the API limit to 5000/hr
+and enables the contribution graph).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Instant updates (optional webhook)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Set `REVALIDATE_SECRET`, then add a GitHub webhook (repo or org level):
 
-## Deploy on Vercel
+- **Payload URL:** `https://<your-site>/api/revalidate`
+- **Content type:** `application/json`
+- **Secret:** the same value as `REVALIDATE_SECRET`
+- **Events:** just the `push` event
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+On push, the cached GitHub data is dropped and the next request regenerates.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Develop
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build (run before deploying)
+```
+
+## Architecture
+
+- `lib/github.ts` — the sync engine (repos → README frontmatter → projects, plus
+  languages and contributions). All fetches tagged `github` for on-demand revalidation.
+- `lib/profile.ts` — hand-authored identity, skills, experience, education.
+- `app/page.tsx` — home (async Server Component; interactive bits are small client children).
+- `app/projects` + `app/projects/[slug]` — grid and per-project pages (README rendered).
+- `app/api/revalidate` — webhook handler for instant updates.
+
+Deploy on Vercel (Node.js runtime — required for ISR).
