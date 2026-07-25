@@ -54,7 +54,7 @@ export const profile = {
   email: 'vishwakarmakaran45@gmail.com',
   photo: '/karan photo.jpg',
   resumeUrl:
-    'https://drive.google.com/file/d/1Mq3TfwIJZ1S2iLiORiVresyMggu_vlh9/view',
+    'https://drive.google.com/file/d/1Cmxrq-loeSDdbSS_YZUZTFbWU3ACh4GP/view?usp=sharing',
   socials: {
     github: 'https://github.com/JangoSaga',
     linkedin: 'https://www.linkedin.com/in/karan-ajay-vishwakarma/',
@@ -135,9 +135,9 @@ export const education: EducationItem[] = [
     institution: 'Thakur College of Engineering and Technology',
     degree: 'B.E.',
     field: 'Computer Engineering',
-    period: '', // e.g. '2021 — 2025'
+    period: '2022 - 2026', // e.g. '2021 — 2025'
     location: 'Mumbai, India',
-    score: '', // e.g. '8.6 CGPA'
+    score: '9.23', // e.g. '8.6 CGPA'
     highlights: [],
   },
 ]
