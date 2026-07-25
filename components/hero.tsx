@@ -138,13 +138,15 @@ export default function Hero({ stats }: { stats: HeroStats }) {
             <span>{profile.location}</span>
           </motion.div>
 
-          <motion.dl variants={fadeUp} className="grid max-w-lg grid-cols-4 gap-3 pt-2">
+          <motion.dl variants={fadeUp} className="grid max-w-lg grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
             {chips.map((c) => (
               <div
                 key={c.label}
-                className="rounded-xl border border-slate-800 bg-slate-900/40 px-2 py-3 text-center"
+                className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/40 px-2 py-3 text-center"
               >
-                <dt className="text-[10px] uppercase tracking-widest text-slate-500">{c.label}</dt>
+                <dt className="truncate text-[10px] uppercase tracking-wider text-slate-500 sm:tracking-widest">
+                  {c.label}
+                </dt>
                 <dd className="mt-1 text-lg font-semibold text-white">{c.value}</dd>
               </div>
             ))}

@@ -25,9 +25,9 @@ function StatTile({
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-emerald-300">
         <Icon className="h-5 w-5" />
       </span>
-      <div>
+      <div className="min-w-0">
         <p className="text-xl font-semibold text-white">{value}</p>
-        <p className="text-xs text-slate-500">{label}</p>
+        <p className="truncate text-xs text-slate-500">{label}</p>
       </div>
     </div>
   )
@@ -43,7 +43,7 @@ function LanguageBar({ languages }: { languages: GitHubStats['languages'] }) {
   }))
 
   return (
-    <div className="glass rounded-2xl p-6">
+    <div className="glass h-full rounded-2xl p-5 sm:p-6">
       <h3 className="text-sm font-semibold uppercase tracking-[0.15em] text-white">
         Language mix
       </h3>
@@ -62,15 +62,15 @@ function LanguageBar({ languages }: { languages: GitHubStats['languages'] }) {
       </div>
 
       {/* legend with direct labels — identity never by color alone */}
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 sm:gap-x-5">
         {withPct.map((l) => (
-          <li key={l.name} className="flex items-center gap-2 text-xs">
+          <li key={l.name} className="flex min-w-0 items-center gap-2 text-xs">
             <span
-              className="h-2.5 w-2.5 rounded-full"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: l.color }}
             />
-            <span className="text-slate-300">{l.name}</span>
-            <span className="text-slate-500">{l.pct.toFixed(1)}%</span>
+            <span className="truncate text-slate-300">{l.name}</span>
+            <span className="shrink-0 text-slate-500">{l.pct.toFixed(1)}%</span>
           </li>
         ))}
       </ul>
@@ -84,8 +84,8 @@ function ContributionHeatmap({
   contributions: NonNullable<GitHubStats['contributions']>
 }) {
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-baseline justify-between">
+    <div className="glass h-full overflow-hidden rounded-2xl p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-[0.15em] text-white">
             Contributions
@@ -100,10 +100,12 @@ function ContributionHeatmap({
         </p>
       </div>
 
-      <div className="mt-5 overflow-x-auto pb-1">
-        <div className="flex gap-[3px]">
+      {/* 53 week-columns never fit a phone: scroll horizontally, bleeding to
+          the card edges so the clipped column reads as scrollable. */}
+      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
+        <div className="flex w-max gap-[3px]">
           {contributions.weeks.map((week, wi) => (
-            <div key={wi} className="flex flex-col gap-[3px]">
+            <div key={wi} className="flex shrink-0 flex-col gap-[3px]">
               {week.map((day) => (
                 <span
                   key={day.date}
@@ -122,7 +124,7 @@ function ContributionHeatmap({
         {LEVEL_COLORS.map((c, i) => (
           <span
             key={i}
-            className="h-[11px] w-[11px] rounded-[2px]"
+            className="h-[11px] w-[11px] shrink-0 rounded-[2px]"
             style={{ backgroundColor: c }}
           />
         ))}
@@ -155,14 +157,16 @@ export default function GitHubStats({ stats }: { stats: GitHubStats }) {
           />
         </Reveal>
 
+        {/* min-w-0: without it the grid track sizes to the heatmap's intrinsic
+            width (53 columns) and pushes the whole page past the viewport. */}
         <div className="grid gap-4 lg:grid-cols-2">
           {hasLanguages && (
-            <Reveal>
+            <Reveal className="min-w-0">
               <LanguageBar languages={stats.languages} />
             </Reveal>
           )}
           {stats.contributions && (
-            <Reveal delay={0.08}>
+            <Reveal delay={0.08} className="min-w-0">
               <ContributionHeatmap contributions={stats.contributions} />
             </Reveal>
           )}
