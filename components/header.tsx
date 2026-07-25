@@ -41,9 +41,6 @@ export default function Header() {
           href="/"
           className="group flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-slate-100"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300">
-            K
-          </span>
           <span className="hidden sm:inline">{profile.shortName}</span>
         </Link>
 
