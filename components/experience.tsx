@@ -1,9 +1,16 @@
 import Image from 'next/image'
-import { ArrowUpRight, Briefcase } from 'lucide-react'
+import { Briefcase, Gauge, Layers, Smartphone, TrendingUp } from 'lucide-react'
 import { experience } from '@/lib/profile'
 import { SectionHeading } from './section-heading'
 import { Reveal } from './reveal'
 import { SkillIcon } from './skill-icon'
+
+const SECTION_ICONS = {
+  layers: Layers,
+  trending: TrendingUp,
+  smartphone: Smartphone,
+  gauge: Gauge,
+} as const
 
 export default function Experience() {
   return (
@@ -54,56 +61,59 @@ export default function Experience() {
 
                   <p className="mt-4 text-sm leading-6 text-slate-300">{item.summary}</p>
 
-                  <ul className="mt-4 space-y-2">
-                    {item.highlights.map((h, hi) => (
-                      <li key={hi} className="flex gap-3 text-sm leading-6 text-slate-400">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
+                  {item.product && <p className="mt-1 text-xs text-slate-500">{item.product}</p>}
 
-                  {item.work && item.work.length > 0 && (
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                      {item.work.map((w) => (
-                        <a
-                          key={w.title}
-                          href={w.link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="group overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 transition-colors hover:border-emerald-500/40"
-                        >
-                          {w.image && (
-                            <div className="relative aspect-[16/9] overflow-hidden">
-                              <Image
-                                src={w.image}
-                                alt={w.title}
-                                fill
-                                sizes="(max-width: 640px) 100vw, 300px"
-                                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                              />
+                  <div className="mt-5 grid gap-4 md:grid-cols-2">
+                    {item.sections.map((s, si) => (
+                      <section
+                        key={s.title}
+                        className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-5"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            {(() => {
+                              const Icon = SECTION_ICONS[s.icon]
+                              return (
+                                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                                  <Icon className="h-6 w-6" />
+                                </span>
+                              )
+                            })()}
+                            <div className="min-w-0">
+                              <p className="font-mono text-xs text-emerald-400">
+                                {String(si + 1).padStart(2, '0')}
+                              </p>
+                              <h4 className="text-lg font-semibold text-white">{s.title}</h4>
                             </div>
-                          )}
-                          <div className="flex items-start justify-between gap-2 p-3">
-                            <div>
-                              <h4 className="text-sm font-semibold text-white">{w.title}</h4>
-                              <p className="mt-1 text-xs leading-5 text-slate-400">{w.description}</p>
-                            </div>
-                            <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 transition-colors group-hover:text-emerald-400" />
                           </div>
-                        </a>
-                      ))}
-                    </div>
-                  )}
+                          <div className="text-right">
+                            <p className="text-2xl font-bold leading-none text-emerald-300">
+                              {s.metric.value}
+                            </p>
+                            <p className="mt-1.5 text-xs text-slate-500">{s.metric.label}</p>
+                          </div>
+                        </div>
+                        <p className="mt-4 text-sm leading-6 text-slate-300">{s.summary}</p>
+                        <ul className="mt-4 space-y-2.5">
+                          {s.points.map((p, pi) => (
+                            <li key={pi} className="flex gap-3 text-sm leading-6 text-slate-400">
+                              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                              {p}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     {item.skills.map((s) => (
                       <span
                         key={s}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/60 px-2 py-1 text-xs text-slate-300"
+                        title={s}
+                        className="grid h-14 w-14 place-items-center rounded-xl border border-slate-700 bg-slate-900/80"
                       >
-                        <SkillIcon skill={s} size={16} />
-                        {s}
+                        <SkillIcon skill={s} size={34} />
                       </span>
                     ))}
                   </div>

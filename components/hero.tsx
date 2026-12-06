@@ -52,24 +52,7 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' } },
 }
 
-export type HeroStats = {
-  publicRepos: number
-  followers: number
-  totalStars: number
-  contributions?: number
-}
-
-export default function Hero({ stats }: { stats: HeroStats }) {
-  const chips = [
-    { label: 'Repos', value: stats.publicRepos || '—' },
-    { label: 'Followers', value: stats.followers || '—' },
-    { label: 'Stars', value: stats.totalStars || '—' },
-    {
-      label: 'Contributions',
-      value: stats.contributions ? `${stats.contributions}` : '—',
-    },
-  ]
-
+export default function Hero() {
   return (
     <section id="top" className="relative pt-14 pb-16 md:pt-20 md:pb-24">
       <div className="bg-grid pointer-events-none absolute inset-0 -z-10" />
@@ -137,20 +120,6 @@ export default function Hero({ stats }: { stats: HeroStats }) {
             <MapPin className="h-4 w-4 text-emerald-400" />
             <span>{profile.location}</span>
           </motion.div>
-
-          <motion.dl variants={fadeUp} className="grid max-w-lg grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
-            {chips.map((c) => (
-              <div
-                key={c.label}
-                className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/40 px-2 py-3 text-center"
-              >
-                <dt className="truncate text-[10px] uppercase tracking-wider text-slate-500 sm:tracking-widest">
-                  {c.label}
-                </dt>
-                <dd className="mt-1 text-lg font-semibold text-white">{c.value}</dd>
-              </div>
-            ))}
-          </motion.dl>
         </div>
 
         <motion.div
@@ -175,7 +144,7 @@ export default function Hero({ stats }: { stats: HeroStats }) {
           </div>
           <div className="glass absolute -bottom-5 -left-5 hidden rounded-2xl px-4 py-3 sm:block">
             <p className="text-[10px] uppercase tracking-widest text-slate-500">Currently</p>
-            <p className="text-sm font-medium text-white">SDE @ Precize</p>
+            <p className="text-sm font-medium text-white">SDE @ Pazago</p>
           </div>
         </motion.div>
       </motion.div>

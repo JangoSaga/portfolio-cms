@@ -24,24 +24,3 @@ export type Project = {
   rawBase: string
   source: 'github' | 'fallback'
 }
-
-export type ContributionDay = {
-  date: string
-  count: number
-  /** 0–4 intensity bucket for the heatmap. */
-  level: 0 | 1 | 2 | 3 | 4
-}
-
-export type GitHubStats = {
-  totalStars: number
-  featuredRepoCount: number
-  followers: number
-  publicRepos: number
-  avatarUrl?: string
-  /** Aggregated language usage (bytes) across portfolio repos, largest first. */
-  languages: { name: string; value: number }[]
-  contributions?: {
-    total: number
-    weeks: ContributionDay[][]
-  }
-}

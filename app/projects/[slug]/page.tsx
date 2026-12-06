@@ -97,10 +97,10 @@ export default async function ProjectPage({
               {project.stack.map((s) => (
                 <span
                   key={s}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-300"
+                  title={s}
+                  className="grid h-12 w-12 place-items-center rounded-xl border border-slate-700 bg-slate-900/80"
                 >
-                  <SkillIcon skill={s} size={16} />
-                  {s}
+                  <SkillIcon skill={s} size={30} />
                 </span>
               ))}
             </div>

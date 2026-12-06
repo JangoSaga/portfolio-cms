@@ -2,7 +2,7 @@ import { cache } from 'react'
 import matter from 'gray-matter'
 import { profile } from './profile'
 import { fallbackProjects } from './projects.fallback'
-import type { ContributionDay, GitHubStats, Project } from './types'
+import type { Project } from './types'
 
 // ---------------------------------------------------------------------------
 // Autonomous project sync.
@@ -94,19 +94,6 @@ async function fetchReadme(repo: Repo): Promise<string | null> {
   return res.text()
 }
 
-async function fetchLanguages(repo: Repo): Promise<Record<string, number>> {
-  try {
-    const res = await fetch(`${API}/repos/${repo.full_name}/languages`, {
-      headers: headers(),
-      next: { revalidate: REVALIDATE, tags: ['github'] },
-    })
-    if (!res.ok) return {}
-    return (await res.json()) as Record<string, number>
-  } catch {
-    return {}
-  }
-}
-
 function toProject(repo: Repo, readme: string): Project | null {
   let parsed
   try {
@@ -188,37 +175,6 @@ const sync = cache(async (): Promise<{ projects: Project[]; repos: Repo[] }> => 
     return { projects: fallbackProjects, repos: [] }
   }
 })
-
-async function fetchContributions(): Promise<GitHubStats['contributions']> {
-  const token = process.env.GITHUB_TOKEN
-  if (!token) return undefined
-  const query = `query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`
-  try {
-    const res = await fetch(`${API}/graphql`, {
-      method: 'POST',
-      headers: { ...headers(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, variables: { login: USER } }),
-      next: { revalidate: REVALIDATE, tags: ['github'] },
-    })
-    if (!res.ok) return undefined
-    const json = await res.json()
-    const cal = json?.data?.user?.contributionsCollection?.contributionCalendar
-    if (!cal) return undefined
-    const level = (c: number): ContributionDay['level'] =>
-      c === 0 ? 0 : c < 3 ? 1 : c < 6 ? 2 : c < 10 ? 3 : 4
-    const weeks: ContributionDay[][] = cal.weeks.map((w: any) =>
-      w.contributionDays.map((d: any) => ({
-        date: d.date,
-        count: d.contributionCount,
-        level: level(d.contributionCount),
-      })),
-    )
-    return { total: cal.totalContributions, weeks }
-  } catch {
-    return undefined
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Public API — call these from Server Components.
 // ---------------------------------------------------------------------------
@@ -232,51 +188,3 @@ export const getProject = cache(
     return (await sync()).projects.find((p) => p.slug === slug)
   },
 )
-
-export const getGitHubStats = cache(async (): Promise<GitHubStats> => {
-  const { projects, repos } = await sync()
-  const totalStars = projects.reduce((sum, p) => sum + p.stars, 0)
-
-  let followers = 0
-  let publicRepos = 0
-  let avatarUrl: string | undefined
-  try {
-    const res = await fetch(`${API}/users/${USER}`, {
-      headers: headers(),
-      next: { revalidate: REVALIDATE, tags: ['github'] },
-    })
-    if (res.ok) {
-      const u = await res.json()
-      followers = u.followers ?? 0
-      publicRepos = u.public_repos ?? 0
-      avatarUrl = u.avatar_url
-    }
-  } catch {
-    /* non-fatal */
-  }
-
-  // Aggregate languages across the portfolio repos.
-  const langTotals: Record<string, number> = {}
-  const langResults = await Promise.all(repos.map((r) => fetchLanguages(r)))
-  for (const result of langResults) {
-    for (const [name, bytes] of Object.entries(result)) {
-      langTotals[name] = (langTotals[name] || 0) + bytes
-    }
-  }
-  const languages = Object.entries(langTotals)
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 6)
-
-  const contributions = await fetchContributions()
-
-  return {
-    totalStars,
-    featuredRepoCount: projects.length,
-    followers,
-    publicRepos,
-    avatarUrl,
-    languages,
-    contributions,
-  }
-})
